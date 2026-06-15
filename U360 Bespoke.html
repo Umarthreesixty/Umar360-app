@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Umar 360 Bespoke | Measurement Book</title>
+<style>
+  :root{
+    --bg:#0a0f1e;
+    --card:#111827;
+    --accent:#f59e0b; /* Gold for luxury bespoke feel */
+    --text:#f1f5f9;
+    --muted:#9ca3af;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI, system-ui, sans-serif;}
+  body{background:var(--bg);color:var(--text);padding:16px;}
+
+ .container{max-width:720px;margin:0 auto;}
+
+  header{
+    text-align:center;margin-bottom:20px;
+  }
+  header h1{
+    font-size:1.6rem;color:var(--accent);letter-spacing:1px;
+  }
+  header p{
+    font-size:0.9rem;color:var(--muted);margin-top:4px;
+  }
+
+ .card{background:var(--card);padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 6px 16px rgba(0,0,0,0.4);}
+
+  label{display:block;font-size:0.9rem;color:var(--muted);margin:10px 0 4px;}
+  input, textarea{
+    width:100%;padding:12px;border-radius:8px;
+    border:1px solid #1f2937;background:#0b1120;color:var(--text);
+    font-size:1rem;
+  }
+  input:focus, textarea:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+
+ .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  @media(max-width:600px){.grid{grid-template-columns:1fr;}}
+
+  button{
+    background:var(--accent);color:#0a0f1e;border:none;
+    padding:14px;border-radius:8px;font-weight:700;
+    width:100%;cursor:pointer;font-size:1rem;margin-top:12px;
+  }
+  button:active{transform:scale(0.98);}
+  button.ghost{background:transparent;border:1px solid var(--muted);color:var(--muted);}
+
+ .top-bar{display:flex;gap:8px;margin-bottom:12px;}
+ .top-bar button{flex:1;margin-top:0;}
+
+ .search-box{margin-bottom:12px;}
+ .customer-list.item{
+    background:var(--card);padding:14px;border-radius:10px;
+    margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;
+    border-left:3px solid var(--accent);
+  }
+ .customer-list.item:hover{background:#1a2235;}
+ .date{font-size:0.8rem;color:var(--muted);}
+
+ .hidden{display:none;}
+  footer{text-align:center;font-size:0.8rem;color:var(--muted);margin-top:20px;}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Umar 360 Bespoke</h1>
+    <p>Precision • Fit • Class</p>
+  </header>
+
+  <!-- Customer Form -->
+  <div class="card" id="formCard">
+    <div class="top-bar">
+      <button class="ghost" onclick="showList()">← Back</button>
+      <button class="ghost" onclick="clearForm()">Clear</button>
+    </div>
+
+    <label>Customer Name *</label>
+    <input id="name" placeholder="e.g. Abubakar Ahmed">
+
+    <label>Phone / WhatsApp</label>
+    <input id="phone" type="tel" placeholder="0803...">
+
+    <div class="grid">
+      <div><label>Shoulder (in)</label><input id="shoulder" type="number" step="0.1"></div>
+      <div><label>Hand/Sleeve (in)</label><input id="hand" type="number" step="0.1"></div>
+      <div><label>Length/Top (in)</label><input id="length" type="number" step="0.1"></div>
+      <div><label>Trouser/Inseam (in)</label><input id="trouser" type="number" step="0.1"></div>
+      <div><label>Neck (in)</label><input id="neck" type="number" step="0.1"></div>
+      <div><label>Fat/Waist (in)</label><input id="fat" type="number" step="0.1"></div>
+    </div>
+
+    <label>Comments / Notes</label>
+    <textarea id="comment" rows="3" placeholder="Slim fit, left shoulder lower, add pocket..."></textarea>
+
+    <button onclick="saveCustomer()">💾 Save for Umar 360 Bespoke</button>
+  </div>
+
+  <!-- Customer List -->
+  <div class="card hidden" id="listCard">
+    <div class="search-box">
+      <input id="search" placeholder="Search customer..." oninput="renderList()">
+    </div>
+    <button onclick="showForm()">+ New Customer</button>
+    <div class="customer-list" id="customerList"></div>
+  </div>
+
+  <footer>© 2026 Umar 360 Bespoke | Digital Measurement Book</footer>
+</div>
+
+<script>
+let customers = JSON.parse(localStorage.getItem('umar360_customers') || '[]');
+let editId = null;
+
+function showForm(id=null){
+  editId = id;
+  document.getElementById('listCard').classList.add('hidden');
+  document.getElementById('formCard').classList.remove('hidden');
+
+  if(id){
+    let c = customers.find(x=>x.id===id);
+    ['name','phone','shoulder','hand','length','trouser','neck','fat','comment']
+    .forEach(f => document.getElementById(f).value = c[f] || '');
+  } else {
+    clearForm();
+  }
+}
+
+function showList(){
+  document.getElementById('formCard').classList.add('hidden');
+  document.getElementById('listCard').classList.remove('hidden');
+  renderList();
+}
+
+function clearForm(){
+  ['name','phone','shoulder','hand','length','trouser','neck','fat','comment']
+  .forEach(f => document.getElementById(f).value = '');
+  editId = null;
+}
+
+function saveCustomer(){
+  let name = document.getElementById('name').value.trim();
+  if(!name){ alert('Customer name is required'); return; }
+
+  let data = {
+    id: editId || Date.now(),
+    name, phone: document.getElementById('phone').value.trim(),
+    shoulder: document.getElementById('shoulder').value,
+    hand: document.getElementById('hand').value,
+    length: document.getElementById('length').value,
+    trouser: document.getElementById('trouser').value,
+    neck: document.getElementById('neck').value,
+    fat: document.getElementById('fat').value,
+    comment: document.getElementById('comment').value.trim(),
+    date: new Date().toLocaleDateString()
+  };
+
+  if(editId){
+    customers = customers.map(c => c.id===editId? data : c);
+  } else {
+    customers.unshift(data);
+  }
+
+  localStorage.setItem('umar360_customers', JSON.stringify(customers));
+  alert('Saved to Umar 360 Bespoke ✅');
+  showList();
+}
+
+function renderList(){
+  let q = document.getElementById('search').value.toLowerCase();
+  let list = customers.filter(c =>
+    c.name.toLowerCase().includes(q) || c.phone.includes(q)
+  );
+
+  document.getElementById('customerList').innerHTML = list.length? list.map(c => `
+    <div class="item" onclick="showForm(${c.id})">
+      <div>
+        <strong>${c.name}</strong>
+        <div class="date">${c.phone || 'No phone'} • ${c.date}</div>
+      </div>
+      <div>›</div>
+    </div>
+  `).join('') : '<p style="color:var(--muted);text-align:center;padding:20px;">No customers yet</p>';
+}
+
+showList();
+</script>
+</body>
+</html>/html>
